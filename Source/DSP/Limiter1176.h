@@ -111,7 +111,7 @@ public:
     // Introspection (panel, wrapper, tests)
     static double dialDb (double v);                 // attenuation of the INPUT / OUTPUT dial, dB (<= 0)
     static double dialGain (double v);
-    static bool   attackOff (double v) { return v < kAttackOffEnd; }
+    static bool   attackOff (double v) { return v < kAttackOffEnd - 1e-6; }   // float-stored 0.04 is still position 1
     static double attackPos (double v);              // 1 .. 7 on the dial
     static double releasePos (double v);             // 1 .. 7
     static double attackSeconds (double v);
