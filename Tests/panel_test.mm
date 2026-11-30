@@ -311,8 +311,13 @@ int main (int argc, char** argv)
         return named;
     };
     check (fileHasName(), "Return saves the name with the preset");
-    bool gone = true;
-    for (NSView* sv in [panel subviews]) if ([sv isKindOfClass: [NSTextField class]]) gone = false;
+    bool gone = false;
+    for (int tries = 0; tries < 40 && ! gone; ++tries)     // removed on a later run-loop pass; a busy runner can be slow
+    {
+        gone = true;
+        for (NSView* sv in [panel subviews]) if ([sv isKindOfClass: [NSTextField class]]) gone = false;
+        if (! gone) pump (0.05);
+    }
     check (gone, "and the name box goes away");
     renderPNG (panel, dir + "/panel_preset_saved.png");
 
