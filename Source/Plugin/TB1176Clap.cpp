@@ -114,18 +114,29 @@ void formatValue (int i, float v, char* buf, size_t size, bool withUnit)
     {
         case kDial:
         {
-            const double d = Limiter1176::dialDb (v);
+            double d = Limiter1176::dialDb (v);
+            if (d > -0.05) d = 0.0;                    // never "-0.0"
             if (d <= -199.0) std::snprintf (buf, size, "%s", "-inf");
             else std::snprintf (buf, size, withUnit ? "%.1f dB" : "%.1f", d);
             break;
         }
         case kAttackKnob:
             if (Limiter1176::attackOff (v)) std::snprintf (buf, size, "%s", "OFF");
-            else if (withUnit) std::snprintf (buf, size, "%.1f (%.0f us)", Limiter1176::attackPos (v), Limiter1176::attackSeconds (v) * 1e6);
+            else if (withUnit)
+            {
+                // the time shown is the time at the position shown, so the text reads back the same
+                const double pos = std::floor (Limiter1176::attackPos (v) * 10.0 + 0.5) / 10.0;
+                const double at = Limiter1176::kAttackOffEnd + (1.0 - Limiter1176::kAttackOffEnd) * (pos - 1.0) / 6.0;
+                std::snprintf (buf, size, "%.1f (%.0f us)", pos, Limiter1176::attackSeconds (at) * 1e6);
+            }
             else std::snprintf (buf, size, "%.1f", Limiter1176::attackPos (v));
             break;
         case kReleaseKnob:
-            if (withUnit) std::snprintf (buf, size, "%.1f (%.0f ms)", Limiter1176::releasePos (v), Limiter1176::releaseSeconds (v) * 1e3);
+            if (withUnit)
+            {
+                const double pos = std::floor (Limiter1176::releasePos (v) * 10.0 + 0.5) / 10.0;
+                std::snprintf (buf, size, "%.1f (%.0f ms)", pos, Limiter1176::releaseSeconds ((pos - 1.0) / 6.0) * 1e3);
+            }
             else std::snprintf (buf, size, "%.1f", Limiter1176::releasePos (v));
             break;
         case kRatioKind: std::snprintf (buf, size, "%s", kRatioNames[stepIndex (v, kRatioCount)]); break;
